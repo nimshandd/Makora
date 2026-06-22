@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "MarkOra — PDF & PPTX to Markdown",
+  "short_name": "MarkOra",
+  "version": "1.0.0",
+  "description": "Convert PDF and PPTX files into clean Markdown — fully local, private, and fast. No uploads, no servers.",
+
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "MarkOra — Open Converter",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png",
+      "48": "assets/icons/icon-48.png",
+      "128": "assets/icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "permissions": ["storage", "clipboardWrite", "downloads"],
+  "host_permissions": [],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; worker-src 'self'"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "vendor/*",
+        "assets/*",
+        "src/extractor-app.html"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "minimum_chrome_version": "110",
+  "author": "MarkOra",
+  "homepage_url": "https://github.com/markora/markora"
+}

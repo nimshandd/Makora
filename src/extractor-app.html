@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarkOra — PDF & PPTX to Markdown</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <link rel="icon" href="../assets/icons/icon-48.png" type="image/png" />
+</head>
+<body class="theme-dark">
+  <!-- ============= App Shell ============= -->
+  <div class="app" id="app">
+
+    <!-- ============= Header ============= -->
+    <header class="app-header">
+      <div class="brand">
+        <img src="../assets/icons/icon-48.png" alt="MarkOra" class="brand-logo" width="32" height="32" />
+        <div class="brand-text">
+          <h1 class="brand-name">MarkOra</h1>
+          <span class="brand-tag">PDF &amp; PPTX → Markdown · 100% local</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="currentColor" d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12zM12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button id="help-btn" class="icon-btn" title="About MarkOra" aria-label="About MarkOra">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm1.6-6.5c-.5.6-1.1 1-1.6 1.5V14h-2v-1.5c0-.5.2-1 .6-1.3.5-.5 1.1-.9 1.4-1.4.2-.3.3-.7.3-1 0-.8-.7-1.5-1.5-1.5s-1.5.7-1.5 1.5H8c0-2 1.8-3.5 4-3.5s4 1.5 4 3.5c0 .7-.2 1.4-.6 2z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============= Drop Zone ============= -->
+    <section id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Drop a PDF or PPTX file here, or click to choose">
+      <input type="file" id="file-input" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden />
+      <div class="drop-zone-inner">
+        <svg class="drop-icon" viewBox="0 0 24 24" width="56" height="56" aria-hidden="true">
+          <path fill="currentColor" d="M19 9.5h-4V3.5H9v6H5l7 7 7-7zM5 19.5v2h14v-2H5z"/>
+        </svg>
+        <h2 class="drop-title">Drop a PDF or PPTX file</h2>
+        <p class="drop-sub">— or —</p>
+        <button id="choose-btn" class="btn btn-primary" type="button">Choose file</button>
+        <p class="drop-hint">Supported: .pdf, .pptx · Files never leave your browser</p>
+      </div>
+    </section>
+
+    <!-- ============= Progress (hidden until conversion starts) ============= -->
+    <section id="progress-panel" class="progress-panel hidden" aria-live="polite">
+      <div class="progress-header">
+        <span id="progress-label" class="progress-label">Working…</span>
+        <span id="progress-pct" class="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+      <p id="progress-detail" class="progress-detail"></p>
+    </section>
+
+    <!-- ============= Workspace (hidden until input is parsed) ============= -->
+    <section id="workspace" class="workspace hidden">
+
+      <!-- File metadata strip -->
+      <div class="file-meta">
+        <div class="file-meta-left">
+          <span id="file-name" class="file-name"></span>
+          <span id="file-size" class="file-size"></span>
+          <span id="file-type" class="file-type badge"></span>
+        </div>
+        <div class="file-meta-right">
+          <button id="reset-btn" class="btn btn-ghost" type="button">New file</button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs" role="tablist">
+        <button id="tab-source" class="tab tab-active" role="tab" aria-selected="true">Markdown</button>
+        <button id="tab-preview" class="tab" role="tab" aria-selected="false">Preview</button>
+        <button id="tab-split" class="tab" role="tab" aria-selected="false">Split</button>
+        <div class="tab-spacer"></div>
+        <div class="tab-actions">
+          <button id="copy-btn" class="btn btn-secondary" type="button" disabled>
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>
+            <span>Copy</span>
+          </button>
+          <button id="download-btn" class="btn btn-primary" type="button" disabled>
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            <span>Download .md</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Editors -->
+      <div class="editor-wrap">
+        <div id="pane-source" class="pane pane-source">
+          <textarea id="md-source" class="md-source" spellcheck="false" placeholder="Markdown will appear here…"></textarea>
+        </div>
+        <div id="pane-preview" class="pane pane-preview hidden">
+          <article id="md-preview" class="md-preview"></article>
+        </div>
+        <div id="resizer" class="resizer hidden" aria-hidden="true"></div>
+      </div>
+
+      <!-- Status bar -->
+      <div class="status-bar">
+        <span id="status-text" class="status-text">Ready</span>
+        <span id="status-stats" class="status-stats"></span>
+      </div>
+    </section>
+
+    <!-- ============= Error toast ============= -->
+    <div id="error-toast" class="error-toast hidden" role="alert">
+      <span id="error-text" class="error-text"></span>
+      <button id="error-close" class="error-close" aria-label="Dismiss error">×</button>
+    </div>
+
+    <!-- ============= Help modal ============= -->
+    <div id="help-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <header class="modal-header">
+          <h2 id="help-title">About MarkOra</h2>
+          <button id="help-close" class="icon-btn" aria-label="Close">×</button>
+        </header>
+        <div class="modal-body">
+          <p>MarkOra converts PDF and PPTX files into clean Markdown — entirely in your browser. No file is ever uploaded to a server.</p>
+          <h3>How it works</h3>
+          <ul>
+            <li><strong>PDF</strong> — text is extracted with PDF.js and rebuilt into Markdown headings, lists, and paragraphs.</li>
+            <li><strong>PPTX</strong> — the .pptx is unzipped with JSZip; slide text, notes, and tables are reassembled into Markdown.</li>
+            <li><strong>Preview</strong> — Markdown is rendered live with Marked.js.</li>
+          </ul>
+          <h3>Privacy</h3>
+          <p>All processing happens locally. The extension has no network permissions and cannot transmit your files.</p>
+          <h3>Tips</h3>
+          <ul>
+            <li>Drop a file anywhere on the window to start over.</li>
+            <li>Edit the Markdown directly — the preview updates instantly.</li>
+            <li>Use <kbd>Split</kbd> view for side-by-side editing.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <span>MarkOra v1.0.0 · Local-first · Manifest V3</span>
+    </footer>
+  </div>
+
+  <!-- ============= Vendor scripts (loaded as classic scripts; they expose globals) ============= -->
+  <script src="../vendor/pdfjs/pdf.min.js"></script>
+  <script src="../vendor/jszip.min.js"></script>
+  <script src="../vendor/marked/marked.min.js"></script>
+  <script src="../vendor/dompurify/purify.min.js"></script>
+
+  <!-- ============= App entry (type=module, deferred) ============= -->
+  <script type="module" src="main.js"></script>
+</body>
+</html>
